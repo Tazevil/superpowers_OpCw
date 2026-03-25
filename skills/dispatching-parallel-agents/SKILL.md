@@ -65,13 +65,16 @@ Each agent gets:
 
 ### 3. Dispatch in Parallel
 
-```typescript
-// In Claude Code / AI environment
-Task("Fix agent-tool-abort.test.ts failures")
-Task("Fix batch-completion-behavior.test.ts failures")
-Task("Fix tool-approval-race-conditions.test.ts failures")
-// All three run concurrently
+**In OpenClaw:** use `sessions_spawn` with `runtime="subagent"` — spawn all at once, then yield and wait for all completion events.
+
 ```
+sessions_spawn(task="Fix agent-tool-abort.test.ts failures", runtime="subagent", label="agent-1")
+sessions_spawn(task="Fix batch-completion-behavior.test.ts failures", runtime="subagent", label="agent-2")
+sessions_spawn(task="Fix tool-approval-race-conditions.test.ts failures", runtime="subagent", label="agent-3")
+// All three run concurrently — await all completion events before integrating
+```
+
+**In Claude Code:** use the `Task` tool directly.
 
 ### 4. Review and Integrate
 
